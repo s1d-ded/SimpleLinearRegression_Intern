@@ -1,0 +1,86 @@
+# ============================================
+# 🧠 Simple Linear Regression 2.0 by YBI Foundation (Enhanced)
+# ============================================
+
+# Step 1: Import Required Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+import joblib
+
+# Step 2: Load Dataset
+url = "https://github.com/ybifoundation/Dataset/raw/main/Salary%20Data.csv"
+data = pd.read_csv(url)
+
+print("✅ Data Loaded Successfully!")
+display(data.head())
+
+# Step 3: Define Feature & Target Variables
+X = data[['Experience Years']]
+y = data['Salary']
+
+# Step 4: Split Data into Training & Test Sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, train_size=0.7, random_state=2529
+)
+
+print(f"Training Samples: {len(X_train)} | Test Samples: {len(X_test)}")
+
+# Step 5: Train Linear Regression Model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Step 6: Model Parameters
+print("\n📈 Model Parameters:")
+print(f"Intercept (b₀): {model.intercept_:.2f}")
+print(f"Coefficient (b₁): {model.coef_[0]:.2f}")
+
+# Step 7: Predict on Test Set
+y_pred = model.predict(X_test)
+
+# Step 8: Model Evaluation
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+r2 = r2_score(y_test, y_pred)
+
+results = pd.DataFrame({
+    'Metric': ['MAE', 'MSE', 'RMSE', 'R² Score'],
+    'Value': [mae, mse, rmse, r2]
+})
+display(results.style.background_gradient(cmap='Blues'))
+
+# Step 9: Visualization
+plt.figure(figsize=(8,5))
+sns.scatterplot(x='Experience Years', y='Salary', data=data, color='blue', s=70, label='Actual')
+plt.plot(X_test, y_pred, color='red', linewidth=2.5, label='Regression Line')
+plt.title('Experience vs Salary (Linear Regression)')
+plt.xlabel('Years of Experience')
+plt.ylabel('Salary')
+plt.legend()
+plt.grid(True, linestyle='--', alpha=0.5)
+plt.show()
+
+# Step 10: Make Custom Predictions
+experience = float(input("Enter Years of Experience to Predict Salary: "))
+predicted_salary = model.predict([[experience]])[0]
+print(f"💰 Predicted Salary for {experience} years of experience: ₹{predicted_salary:,.2f}")
+
+# Step 11: Save Trained Model (optional)
+joblib.dump(model, 'salary_model_v2.pkl')
+print("\n💾 Model saved as 'salary_model_v2.pkl'")
+
+# Step 12: Summary
+print("\n🎯 Simple Linear Regression 2.0 Summary:")
+print("✔ Cleaner code with better visualization")
+print("✔ Includes R² score & RMSE")
+print("✔ Model saving & prediction for new input")
+print("✔ Ideal for beginners & presentation-ready notebooks")
